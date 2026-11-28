@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expense tracker (MVR)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F4;--surface:#FFFFFF;--ink:#18202E;--muted:#667185;--line:#DDE2EA;--chip:#E6EAF1;--accent:#2447D6;--onaccent:#FFFFFF;--danger:#C23B3B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141C;--surface:#1A202B;--ink:#EAEEF5;--muted:#93A0B5;--line:#2A3342;--chip:#252D3B;--accent:#7C95FF;--onaccent:#0D1330;--danger:#FF8A8A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141C;--surface:#1A202B;--ink:#EAEEF5;--muted:#93A0B5;--line:#2A3342;--chip:#252D3B;--accent:#7C95FF;--onaccent:#0D1330;--danger:#FF8A8A;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:12px 16px 120px}
+.monthnav{display:flex;align-items:center;justify-content:space-between}
+.monthnav button{width:44px;height:44px;border-radius:50%;font-size:24px;background:var(--chip)}
+.monthnav button:disabled{opacity:.35;cursor:default}
+#mlabel{font-weight:600}
+.total{margin-top:12px;display:flex;align-items:baseline;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}
+.cur{font-size:24px;color:var(--muted);font-weight:600}
+#tot{font-size:clamp(40px,12vw,56px);letter-spacing:-.02em;line-height:1}
+.sub{color:var(--muted);margin-top:6px}
+.bar{display:flex;gap:3px;height:14px;margin-top:18px;border-radius:7px;overflow:hidden;background:var(--chip)}
+.bar span{min-width:6px}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.legend li{display:flex;align-items:center;gap:10px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.legend .n{flex:1}
+.legend .v{font-weight:600}
+.legend .p{width:40px;text-align:right;color:var(--muted)}
+.legend .v,.legend .p,.row .a,.day span{font-variant-numeric:tabular-nums}
+.day{display:flex;justify-content:space-between;margin:24px 4px 6px;color:var(--muted);font-size:14px;font-weight:600}
+.group{background:var(--surface);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;min-height:60px;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t small{color:var(--muted);font-size:13px}
+.row .a{font-weight:600}
+.empty{margin-top:28px;padding:24px;text-align:center;color:var(--muted);background:var(--surface);border-radius:16px}
+.foot{margin-top:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
+.foot select{font:inherit;color:var(--ink);background:var(--chip);border:0;border-radius:10px;padding:10px 12px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));height:56px;padding:0 22px;border-radius:28px;background:var(--accent);color:var(--onaccent);font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));z-index:21;animation:up .2s ease-out}
+@keyframes up{from{transform:translate(-50%,24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.amtwrap{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.amtwrap:focus-within{border-color:var(--accent)}
+.amtwrap .cur{font-size:28px}
+#amt{flex:1;min-width:0;font:inherit;font-size:36px;font-weight:800;background:none;border:0;color:inherit;outline:0;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--onaccent)}
+.field{display:block;width:100%;min-height:48px;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit}
+.err{color:var(--danger);min-height:20px;font-size:14px}
+.actions{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;height:52px;border-radius:14px;font-weight:800;background:var(--chip)}
+.btn.primary{background:var(--accent);color:var(--onaccent);flex:2}
+.btn.del{color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+  <div class="monthnav">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <span id="mlabel"></span>
+    <button id="next" aria-label="Next month">›</button>
+  </div>
+  <div class="total"><span class="cur" id="cur"></span><span id="tot"></span></div>
+  <div class="sub" id="sub"></div>
+  <div class="bar" id="bar"></div>
+  <ul class="legend" id="legend"></ul>
+  <section id="list"></section>
+  <div class="foot">
+    <span>Saved in this browser on this device.</span>
+    <select id="curSel" aria-label="Currency symbol"></select>
+  </div>
+</main>
+
+<button class="fab" id="add">+ Add expense</button>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden>
+  <h2 id="stitle">Add expense</h2>
+  <div class="amtwrap"><span class="cur" id="scur"></span><input id="amt" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <input class="field" id="note" type="text" placeholder="Note (optional)" aria-label="Note" maxlength="80" autocomplete="off">
+  <input class="field" id="date" type="date" aria-label="Date">
+  <div class="err" id="err" role="alert"></div>
+  <div class="actions">
+    <button class="btn del" id="del" hidden>Delete</button>
+    <button class="btn" id="cancel">Cancel</button>
+    <button class="btn primary" id="save">Save expense</button>
+  </div>
+</div>
+
+<script>
+const CATS=[["Food","#E58A2B"],["Transport","#2E9CCB"],["Bills","#8B6BD8"],["Shopping","#D9507A"],["Health","#2FA36B"],["Fun","#C9A227"],["Other","#7B8794"]];
+const SYMS=["MVR","Rf","$","€","£","₹","¥","₩","R$","₺","₦","₱"];
+const KEY="expense-tracker-v1";
+let S={items:[],cur:"MVR"};
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.items))S=Object.assign(S,p)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const money=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const cs=()=>S.cur.length>1?S.cur+" ":S.cur;
+const catColor=c=>(CATS.find(x=>x[0]===c)||CATS[6])[1];
+const dot=c=>{const d=el("span","dot");d.style.background=catColor(c);return d};
+const now=new Date();
+let view={y:now.getFullYear(),m:now.getMonth()};
+let editId=null,pickCat=CATS[0][0],delArm=false;
+
+function render(){
+  const key=view.y+"-"+pad(view.m+1);
+  const items=S.items.filter(i=>i.date.startsWith(key)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const total=items.reduce((s,i)=>s+i.amt,0);
+  $("mlabel").textContent=new Date(view.y,view.m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("next").disabled=view.y*12+view.m>=now.getFullYear()*12+now.getMonth();
+  $("cur").textContent=S.cur;
+  $("tot").textContent=money(total);
+  $("sub").textContent=items.length?items.length+(items.length===1?" expense":" expenses")+" this month":"Nothing logged this month";
+
+  const by={};items.forEach(i=>by[i.cat]=(by[i.cat]||0)+i.amt);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const bar=$("bar");bar.replaceChildren();
+  rows.forEach(([c,v])=>{const s=el("span");s.style.flexGrow=v;s.style.background=catColor(c);bar.appendChild(s)});
+  const lg=$("legend");lg.replaceChildren();
+  rows.forEach(([c,v])=>{const li=el("li");li.append(dot(c),el("span","n",c),el("span","v",cs()+money(v)),el("span","p",Math.round(v/total*100)+"%"));lg.appendChild(li)});
+
+  const list=$("list");list.replaceChildren();
+  if(!items.length){list.appendChild(el("div","empty","No expenses this month. Tap Add expense to log your first one."));return}
+  const days={};items.forEach(i=>(days[i.date]=days[i.date]||[]).push(i));
+  Object.keys(days).sort().reverse().forEach(d=>{
+    const arr=days[d],parts=d.split("-");
+    const label=new Date(+parts[0],+parts[1]-1,+parts[2]).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+    const h=el("div","day");h.append(el("span",null,label),el("span",null,cs()+money(arr.reduce((s,i)=>s+i.amt,0))));
+    const g=el("div","group");
+    arr.forEach(i=>{
+      const r=el("button","row");
+      const t=el("div","t");
+      t.appendChild(el("b",null,i.note||i.cat));
+      if(i.note)t.appendChild(el("small",null,i.cat));
+      r.append(dot(i.cat),t,el("span","a",cs()+money(i.amt)));
+      r.onclick=()=>openSheet(i);
+      g.appendChild(r);
+    });
+    list.append(h,g);
+  });
+}
+
+function drawChips(){
+  const c=$("chips");c.replaceChildren();
+  CATS.forEach(([n])=>{
+    const b=el("button","chip");b.type="button";
+    b.setAttribute("aria-pressed",String(n===pickCat));
+    b.append(dot(n),document.createTextNode(n));
+    b.onclick=()=>{pickCat=n;drawChips()};
+    c.appendChild(b);
+  });
+}
+
+function openSheet(it){
+  editId=it?it.id:null;delArm=false;
+  $("stitle").textContent=it?"Edit expense":"Add expense";
+  $("scur").textContent=S.cur;
+  $("amt").value=it?String(it.amt):"";
+  $("note").value=it?it.note:"";
+  $("date").value=it?it.date:ymd(new Date());
+  pickCat=it?it.cat:pickCat;drawChips();
+  $("err").textContent="";
+  $("del").hidden=!it;$("del").textContent="Delete";
+  $("scrim").hidden=false;$("sheet").hidden=false;
+  if(!it)setTimeout(()=>$("amt").focus(),60);
+}
+function closeSheet(){$("scrim").hidden=true;$("sheet").hidden=true}
+
+$("add").onclick=()=>openSheet(null);
+$("scrim").onclick=closeSheet;
+$("cancel").onclick=closeSheet;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+$("save").onclick=()=>{
+  const a=parseFloat($("amt").value.replace(",","."));
+  if(!(a>0)){$("err").textContent="Enter an amount above 0.";$("amt").focus();return}
+  const d=$("date").value||ymd(new Date());
+  const rec={id:editId||Date.now(),amt:Math.round(a*100)/100,cat:pickCat,note:$("note").value.trim(),date:d};
+  if(editId)S.items=S.items.map(i=>i.id===editId?rec:i);else S.items.push(rec);
+  save();
+  const p=d.split("-");view={y:+p[0],m:+p[1]-1};
+  closeSheet();render();
+};
+$("del").onclick=()=>{
+  if(!delArm){delArm=true;$("del").textContent="Tap again";return}
+  S.items=S.items.filter(i=>i.id!==editId);save();closeSheet();render();
+};
+$("prev").onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}render()};
+$("next").onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}render()};
+
+const sel=$("curSel");
+SYMS.forEach(s=>{const o=el("option",null,s);o.value=s;sel.appendChild(o)});
+sel.value=S.cur;
+sel.onchange=()=>{S.cur=sel.value;save();render()};
+
+render();
+</script>
+</body>
+</html>
